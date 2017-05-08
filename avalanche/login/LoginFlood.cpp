@@ -27,9 +27,11 @@ std::size_t LoginFlood::Login(std::vector<Instance>& instances) {
             // Update previous instances while waiting to log in the next one.
             while (mc::util::GetTime() < time + m_Delay) {
                 for (std::size_t j = 0; j < i; ++j) {
-                    instances[j].GetClient()->Update();
+                    auto connState = instances[j].GetClient()->GetConnection()->GetSocketState();
+
+                    if (connState == mc::network::Socket::Status::Connected)
+                        instances[j].GetClient()->Update();
                 }
-                std::this_thread::sleep_for(std::chrono::milliseconds(1));
             }
         }
 
